@@ -62,10 +62,14 @@ def create_app():
             response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["X-Frame-Options"] = "DENY"
+        if request.path in ("/", "/demo") or request.path.startswith("/p/"):
+            frame_ancestors = "frame-ancestors 'self' https://ixio.com https://*.ixio.com"
+        else:
+            response.headers["X-Frame-Options"] = "DENY"
+            frame_ancestors = "frame-ancestors 'none'"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+            f"img-src 'self' data:; base-uri 'none'; form-action 'self'; {frame_ancestors}"
         )
         return response
 
