@@ -1,0 +1,19 @@
+storage.py
+  s_fe15fd85a33a62::t_33efa9dc785e20 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "716330dd17925ca1f56e079ad6647437fedfecbd",
+  "prompts": {},
+  "sessions": {
+    "s_fe15fd85a33a62": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "grass-calf",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
