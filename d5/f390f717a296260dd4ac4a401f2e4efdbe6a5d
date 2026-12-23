@@ -1,0 +1,19 @@
+server.py
+  s_fe15fd85a33a62::t_1217a60da913b7 65-69,72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d5f390f717a296260dd4ac4a401f2e4efdbe6a5d",
+  "prompts": {},
+  "sessions": {
+    "s_fe15fd85a33a62": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "grass-calf",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
