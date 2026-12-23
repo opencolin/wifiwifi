@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f2">
+  <meta name="description" content="WifiWifi shows where your internet connection breaks and gives you the evidence to act on it.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+  <title>WifiWifi — Network overview</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="WifiWifi home"><img src="/favicon.svg" width="34" height="34" alt="">WifiWifi<span class="brand-dot">.</span></a>
+      <div class="utilities">
+        <nav id="live-navigation" aria-label="Probes" class="live-navigation" hidden>
+          <a href="/" class="nav-link" id="overview-link">Overview</a>
+          <select id="probe-selector" aria-label="Switch live probe" hidden></select>
+          <a href="/demo" class="nav-link">Demo Scenarios</a>
+          <button type="button" class="button button-plain" data-create>Create New Probe</button>
+        </nav>
+        <span class="demo-pill"><span class="dot"></span> Demo mode</span>
+        <label class="scenario"><span class="scenario-label">Scenario</span>
+          <select id="scenario">
+            <option value="wan">Comcast / ISP at Fault</option>
+            <option value="wifi">Local Wi-Fi at Fault</option>
+            <option value="modem">Modem / Router Link Issue</option>
+            <option value="healthy">All Healthy</option>
+          </select>
+        </label>
+        <div class="segments" id="range-control" role="group" aria-label="Timeframe">
+          <button type="button" data-period="24" aria-pressed="true">24h</button>
+          <button type="button" data-period="168" aria-pressed="false">7d</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="overview" hidden>
+    <section class="overview-hero reveal">
+      <div class="kicker"><span class="mini-signal" aria-hidden="true">▂▅▇</span> WIFIWIFI / LIVE MONITORING</div>
+      <h1>Know where your connection breaks.</h1>
+      <p>Open a live probe to see its measurements, find the likely fault, and gather evidence for support.</p>
+    </section>
+    <section class="section" aria-labelledby="probe-list-title">
+      <div class="section-heading"><div><div class="kicker"><span>01</span> / YOUR NETWORKS</div><h2 id="probe-list-title">Live probes</h2></div></div>
+      <div id="probe-list" class="probe-list" aria-live="polite"></div>
+    </section>
+    <aside class="demo-callout">
+      <div><h2>Want to see what a diagnosis looks like?</h2><p>Try four simulated fault scenarios without setting up a monitor.</p></div>
+      <a href="/demo" class="button button-plain">Explore Demo Scenarios <span aria-hidden="true">→</span></a>
+    </aside>
+    <footer class="page-footer"><span>WifiWifi<span class="brand-dot">.</span> &nbsp; / &nbsp; Network diagnostics</span><span>Demo scenarios are separate from real measurements.</span></footer>
+  </main>
+  <main class="shell" id="dashboard" hidden>
+    <div class="page-heading">
+      <div><div class="kicker"><span class="mini-signal" aria-hidden="true">▂▅▇</span> CONNECTION MONITOR</div>
+        <h1 id="page-title">Network overview</h1><p id="page-description">See exactly where your connection went wrong.</p></div>
+      <div class="page-actions">
+        <p id="window-label" class="window-label mono"></p>
+        <button type="button" class="button button-plain" data-install hidden>Install via OpenClaw / Agent</button>
+      </div>
+    </div>
+    <p id="live-message" class="live-message" role="status" hidden></p>
+    <section id="verdict" class="verdict reveal" aria-labelledby="verdict-title" aria-live="polite"></section>
+    <section class="path-section reveal measured" aria-labelledby="path-title">
+      <div class="section-heading">
+        <div><div class="kicker"><span>01</span> / DIAGNOSIS</div><h2 id="path-title">Your side vs. their side</h2></div>
+        <div class="section-aside" id="path-aside"><span class="dot"></span> Latest simulated sample</div>
+      </div>
+      <div id="path" class="path stagger"></div>
+      <p id="signal-note" class="signal-note" hidden></p>
+    </section>
+    <section class="section reveal measured" aria-labelledby="timeline-title">
+      <div class="section-heading">
+        <div><div class="kicker"><span>02</span> / HISTORY</div><h2 id="timeline-title">Connection timeline</h2></div>
+        <div class="section-aside">Hover to inspect · Select a band to focus</div>
+      </div>
+      <div class="panel">
+        <div id="chart-legend" class="chart-legend"></div>
+        <div class="chart-scroll">
+          <div id="timeline" class="chart"></div>
+        </div>
+        <div class="chart-footer" id="incident-legend"></div>
+      </div>
+    </section>
+    <section class="section reveal measured" aria-labelledby="incident-title">
+      <div class="section-heading">
+        <div><div class="kicker"><span>03</span> / EVIDENCE</div><h2 id="incident-title">Incident log</h2></div>
+        <div class="section-aside" id="incident-count" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="filters" role="group" aria-label="Filter by cause">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="wan" aria-pressed="false">Comcast / WAN</button>
+          <button type="button" data-filter="modem" aria-pressed="false">Modem</button>
+          <button type="button" data-filter="wifi" aria-pressed="false">Local Wi-Fi</button>
+        </div>
+        <div class="table-scroll">
+          <table class="incident-table">
+            <thead><tr><th scope="col">Time <small>Local / UTC</small></th><th scope="col">Duration</th><th scope="col">Culprit</th><th scope="col">Router loss <small>Alibi</small></th><th scope="col">ISP loss</th><th scope="col">Peak latency</th><th scope="col">Trace</th></tr></thead>
+            <tbody id="incident-rows"></tbody>
+          </table>
+        </div>
+        <div id="incident-empty" class="empty" hidden></div>
+      </div>
+    </section>
+    <section class="section actions reveal measured" aria-labelledby="action-title">
+      <div class="section-heading">
+        <div><div class="kicker"><span>04</span> / TAKE ACTION</div><h2 id="action-title">Send this to Comcast</h2><p id="action-intro"></p></div>
+      </div>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Evidence formats">
+          <button id="tab-chat" type="button" role="tab" aria-selected="true" aria-controls="action-content" data-tab="chat">Support Chat Script</button>
+          <button id="tab-fcc" type="button" role="tab" aria-selected="false" aria-controls="action-content" data-tab="fcc" tabindex="-1">FCC Broadband Complaint</button>
+          <button id="tab-report" type="button" role="tab" aria-selected="false" aria-controls="action-content" data-tab="report" tabindex="-1">Printable Evidence Report</button>
+        </div>
+        <div id="action-content" role="tabpanel" aria-labelledby="tab-chat" tabindex="0"></div>
+      </div>
+    </section>
+    <footer class="page-footer"><span>WifiWifi<span class="brand-dot">.</span> &nbsp; / &nbsp; Network diagnostics</span><span id="dashboard-footer">Prototype · Synthetic data only · No network probes are running</span></footer>
+  </main>
+  <dialog id="report" class="report" aria-labelledby="report-title">
+    <div class="report-toolbar">
+      <form method="dialog"><button type="submit" class="button button-plain" aria-label="Close report" id="close-report" autofocus>Close</button></form>
+      <button type="button" class="button button-dark" id="print-report">Print / Save PDF</button>
+    </div>
+    <article id="report-content" class="report-paper"></article>
+  </dialog>
+  <dialog id="install-dialog" class="report setup-dialog" aria-labelledby="install-title">
+    <div class="report-toolbar"><form method="dialog"><button type="submit" class="button button-plain" autofocus>Close</button></form></div>
+    <div class="report-paper">
+      <div class="kicker">CONNECT A PROBE</div>
+      <h2 id="install-title">Install via OpenClaw / Agent</h2>
+      <p id="install-location" class="setup-help"></p>
+      <label class="setup-token">Probe token
+        <input id="install-token" type="password" placeholder="Paste a token, or replace the placeholder later" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="install-note" class="setup-help"></p>
+      <div class="setup-block">
+        <div class="setup-block-title"><h3>Copy-Paste OpenClaw Prompt</h3><button class="button button-plain" type="button" data-install-copy="install-prompt">Copy prompt</button></div>
+        <pre id="install-prompt" class="draft" tabindex="0"></pre>
+      </div>
+      <div class="setup-block">
+        <div class="setup-block-title"><h3>1-Line Terminal Command</h3><button class="button button-plain" type="button" data-install-copy="install-command">Copy command</button></div>
+        <pre id="install-command" class="draft" tabindex="0"></pre>
+      </div>
+      <a id="open-new-probe" class="button button-dark" hidden>Open probe →</a>
+    </div>
+  </dialog>
+  <dialog id="create-dialog" class="report setup-dialog" aria-labelledby="create-title">
+    <div class="report-toolbar"><form method="dialog"><button type="submit" class="button button-plain">Close</button></form></div>
+    <form id="create-form" class="report-paper">
+      <div class="kicker">NEW NETWORK</div>
+      <h2 id="create-title">Create a probe</h2>
+      <p class="setup-help">Name the network you want to monitor. Save the collector token after creating it; it won’t be listed again.</p>
+      <label class="setup-token">Label <input name="label" maxlength="100" placeholder="e.g. Office network" required autofocus></label>
+      <label class="setup-token">Location <input name="location" maxlength="100" placeholder="Optional"></label>
+      <label class="setup-token" id="create-key-label" hidden>Probe creation key <input name="key" type="password" autocomplete="off"></label>
+      <p id="create-message" class="setup-help" role="status"></p>
+      <button class="button button-dark" type="submit">Create probe</button>
+    </form>
+  </dialog>
+  <p id="announcement" class="visually-hidden" role="status"></p>
+</body>
+</html>
