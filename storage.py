@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 SEEDS = {
-    "1218-fulton": ("1218 Fulton (Sander Schulhoff)", "1218 Fulton", "Sander Schulhoff"),
+    "1218-fulton": ("1218 Fulton", "1218 Fulton", ""),
     "299-fremont": ("299 Fremont", "299 Fremont", "Colin"),
 }
 RETENTION = 8 * 86400
