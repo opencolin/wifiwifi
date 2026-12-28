@@ -109,12 +109,31 @@ def wifi_rssi(interface):
 
 
 def ping(host):
-    output = command(["ping", "-n", "-c", "1", "-W", "1000" if DARWIN else "1", host], 2)
+    # macOS takes just over 2 s to report an unanswered ping; cutting it off sooner hides the loss.
+    output = command(["ping", "-n", "-c", "1", "-W", "1000" if DARWIN else "1", host], 4)
     latency = re.search(r"time[=<]([0-9.]+)\s*ms", output)
     if latency:
         return True, float(latency[1])
     sent = re.search(r"\b1 packets? transmitted\b", output)
     return bool(sent), None
+
+
+def first_hop(gateway):
+    """Time the router with a one-hop trace toward the internet."""
+    output = command(["traceroute", "-n", "-m", "1", "-q", "1", "-w", "1", EXTERNAL["cf"]], 3)
+    hop = re.search(r"^\s*1\s+(\S+)(?:\s+([0-9.]+)\s*ms)?", output, re.M)
+    if not hop:
+        return False, None
+    return True, float(hop[2]) if hop[1] == gateway and hop[2] else None
+
+
+def router_timer(gateway):
+    """Some routers and guest networks ignore pings but still answer a trace. Pick what gets a reply."""
+    if (not gateway or any(ping(gateway)[1] is not None for _ in range(3))
+            or not any(first_hop(gateway)[1] is not None for _ in range(3))):
+        return ping
+    print("The router ignores pings; timing it with a one-hop trace.", flush=True)
+    return first_hop
 
 
 def traceroute(hops, timeout):
@@ -128,7 +147,9 @@ def discover_extras(gateway):
         if not match or int(match[1]) < 2:
             continue
         host = address(match[2])
-        if host and host not in (gateway, *MODEMS, *EXTERNAL.values()):
+        # Skip hops that never answer pings, which would otherwise read as 100% ISP loss.
+        if host and host not in (gateway, *MODEMS, *EXTERNAL.values()) and any(
+                ping(host)[1] is not None for _ in range(3)):
             return modem, host
     return modem, None
 
@@ -230,6 +251,7 @@ class Outbox:
 def collect(args, outbox):
     gateway, interface = route()
     connection = link_type(interface)
+    time_router, timer_job = router_timer(gateway), None  # decided before the first poll
     batch_start = int(time.time())
     batch_clock = time.monotonic()
     due = batch_clock + 10
@@ -251,10 +273,13 @@ def collect(args, outbox):
             if discovery and discovery.done():
                 modem, isp = discovery.result()
                 discovery = None
+            if timer_job and timer_job.done():
+                time_router, timer_job = timer_job.result(), None
             if clock >= discover_at and not discovery:
                 gateway, interface = route()
                 metadata["connection_type"] = connection = link_type(interface)
                 discovery = pool.submit(discover_extras, gateway)
+                timer_job = pool.submit(router_timer, gateway)
                 discover_at = clock + 300
             if clock >= due:
                 targets = summarize(sample_map, wifi_rssi(interface) if connection == "wifi" else None)
@@ -284,7 +309,8 @@ def collect(args, outbox):
                 sample_map = {}
             if clock >= poll:
                 targets = {"router": gateway, "modem": modem, "isp_hop": isp, **EXTERNAL}
-                actions = [(key, host, pool.submit(ping, host)) for key, host in targets.items() if host]
+                actions = [(key, host, pool.submit(time_router if key == "router" else ping, host))
+                           for key, host in targets.items() if host]
                 lost = False
                 for key, host, job in actions:
                     sent, latency = job.result()
