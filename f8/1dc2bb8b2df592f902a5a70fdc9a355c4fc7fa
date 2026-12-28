@@ -1,0 +1,19 @@
+agent.py
+  s_4669e64cc76979::t_1e04908eb83b4a 112-113,121-138,150-152,254,276-277,282,312-313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f81dc2bb8b2df592f902a5a70fdc9a355c4fc7fa",
+  "prompts": {},
+  "sessions": {
+    "s_4669e64cc76979": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "77da993f-a5ba-4ff1-ab9f-8fd3b45816e5",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
